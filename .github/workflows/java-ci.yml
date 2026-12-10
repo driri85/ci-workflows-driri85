@@ -32,3 +32,19 @@ jobs:
           name: app-jar-${{ inputs.java-version }}   # un nom par appel
           path: ${{ inputs.artifact-path }}
           if-no-files-found: error
+
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.java-version }}
+          cache: maven
+
+      - name: Arbre des dépendances
+        run: mvn -B dependency:tree
