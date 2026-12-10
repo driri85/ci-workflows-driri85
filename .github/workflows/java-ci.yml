@@ -1,0 +1,34 @@
+name: java-ci
+
+on:
+  workflow_call:
+    inputs:
+      java-version: { type: string, default: '25' }
+      artifact-path: { type: string, required: true }   # le jar à publier, propre au projet
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.java-version }}
+          cache: maven
+
+      - name: Verify
+        run: mvn -B verify
+
+      - name: Publish
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-jar-${{ inputs.java-version }}   # un nom par appel
+          path: ${{ inputs.artifact-path }}
+          if-no-files-found: error
